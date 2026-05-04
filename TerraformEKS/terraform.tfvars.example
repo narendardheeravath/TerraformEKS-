@@ -1,0 +1,53 @@
+# Copy this file to terraform.tfvars and fill in your values.
+
+aws_region   = "us-east-1"    # e.g. us-west-2, eu-west-1
+project_name = "myapp"         # short identifier used as a resource name prefix
+environment  = "prod"          # dev | staging | prod
+
+vpc_cidr = "10.0.0.0/16"
+az_count = 3                   # 2 or 3
+
+kubernetes_version                   = "1.29"
+cluster_endpoint_public_access       = true
+cluster_endpoint_public_access_cidrs = ["203.0.113.0/24"] # Replace with your corporate CIDR
+
+cloudwatch_log_retention_days = 90
+cluster_log_types             = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+
+admin_role_arns = [
+  "arn:aws:iam::123456789012:role/DevOpsTeamRole",
+  "arn:aws:iam::123456789012:user/deployer",
+]
+
+node_groups = {
+  general = {
+    min_size       = 2
+    max_size       = 10
+    desired_size   = 3
+    instance_types = ["m5.large"]
+    capacity_type  = "ON_DEMAND"
+    disk_size      = 100
+    labels         = { role = "general" }
+    taints         = []
+  }
+  spot = {
+    min_size       = 0
+    max_size       = 20
+    desired_size   = 2
+    instance_types = ["m5.large", "m5a.large", "m4.large"]
+    capacity_type  = "SPOT"
+    disk_size      = 100
+    labels         = { role = "spot" }
+    taints = [{
+      key    = "spot"
+      value  = "true"
+      effect = "NO_SCHEDULE"
+    }]
+  }
+}
+
+enable_cluster_addons  = true
+coredns_version        = ""
+kube_proxy_version     = ""
+vpc_cni_version        = ""
+ebs_csi_driver_version = ""
